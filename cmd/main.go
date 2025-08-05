@@ -1,26 +1,35 @@
 package main
 
 import (
-	"context"
-	"log"
-
-	"github.com/Pavel-Casp/product-service/internal/domain"
+	"github.com/Pavel-Casp/product-service/configs"
+	"github.com/Pavel-Casp/product-service/internal/delivery/http"
 	"github.com/Pavel-Casp/product-service/internal/repository"
-	"github.com/jackc/pgx/v5"
+	"github.com/Pavel-Casp/product-service/internal/usecase"
+	"github.com/Pavel-Casp/product-service/pkg/database"
+	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	ctx := context.Background()
-	conn, err := pgx.Connect(ctx, "postgres://postgres:mysecretpassword@localhost:5432/product_db")
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer conn.Close(ctx)
+	cfg := configs.Load()
 
-	repo := repository.NewProductRepo(conn)
-	err = repo.Create(ctx, domain.Product{Name: "Laptop", CategoryID: 1, Price: 999.99})
+	// Инициализация БД
+	db, err := database.NewPostgresConnection(cfg.DB)
 	if err != nil {
-		log.Fatal(err)
+		panic(err)
 	}
-	log.Println("Product created!")
+
+	// Инициализация слоёв
+	productRepo := repository.NewProductRepository(db)
+	productUsecase := usecase.NewProductUsecase(productRepo)
+	productHandler := http.NewProductHandler(productUsecase)
+
+	// Настройка HTTP-сервера
+	r := gin.Default()
+
+	// Роуты
+	r.POST("/products", productHandler.Create)
+	r.GET("/products/:id", productHandler.GetByID)
+
+	// Запуск сервера
+	r.Run(":" + cfg.Server.Port)
 }
