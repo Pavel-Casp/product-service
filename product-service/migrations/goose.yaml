@@ -1,0 +1,4 @@
+version: 1
+driver: postgres
+open: "user=postgres password=mysecretpassword dbname=product_db sslmode=disable"
+dir: ./migrations
