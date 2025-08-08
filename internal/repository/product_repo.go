@@ -1,22 +1,39 @@
+// Package repository реализует слой доступа к данным
 package repository
 
 import (
-	"context"
-
 	"github.com/Pavel-Casp/product-service/internal/domain"
-	"github.com/jackc/pgx/v5"
+	"github.com/jmoiron/sqlx"
 )
 
-type ProductRepo struct {
-	db *pgx.Conn
+// ProductRepository defines the interface for product data operations.
+type ProductRepository interface {
+	Create(product domain.Product) (int, error)
+	GetByID(id int) (domain.Product, error)
 }
 
-func NewProductRepo(db *pgx.Conn) *ProductRepo {
-	return &ProductRepo{db: db}
+type productRepo struct {
+	db *sqlx.DB
 }
 
-func (r *ProductRepo) Create(ctx context.Context, product domain.Product) error {
-	_, err := r.db.Exec(ctx, "INSERT INTO products (name, category_id, price) VALUES ($1, $2, $3)",
-		product.Name, product.CategoryID, product.Price)
-	return err
+// NewProductRepository creates a new product repository instance.
+func NewProductRepository(db *sqlx.DB) ProductRepository {
+	return &productRepo{db: db}
+}
+
+func (r *productRepo) Create(product domain.Product) (int, error) {
+	var id int
+	err := r.db.QueryRow(
+		`INSERT INTO products (name, category_id, price) 
+         VALUES ($1, $2, $3) RETURNING id`,
+		product.Name, product.CategoryID, product.Price,
+	).Scan(&id)
+
+	return id, err
+}
+
+func (r *productRepo) GetByID(id int) (domain.Product, error) {
+	var product domain.Product
+	err := r.db.Get(&product, "SELECT * FROM products WHERE id = $1", id)
+	return product, err
 }
