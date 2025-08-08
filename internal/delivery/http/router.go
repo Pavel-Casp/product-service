@@ -1,3 +1,4 @@
+// Package http настраивает маршрутизацию
 package http
 
 import (
@@ -6,11 +7,13 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// Handler aggregates all HTTP handlers.
 type Handler struct {
 	productHandler  *handler.ProductHandler
 	categoryHandler *handler.CategoryHandler
 }
 
+// NewHandler creates a new Handler instance.
 func NewHandler(
 	productUsecase usecase.ProductUsecase,
 	categoryUsecase usecase.CategoryUsecase,
@@ -21,6 +24,7 @@ func NewHandler(
 	}
 }
 
+// SetupRoutes configures all application routes.
 func (h *Handler) SetupRoutes(router *gin.Engine) {
 	api := router.Group("/api/v1")
 	{
@@ -33,7 +37,7 @@ func (h *Handler) SetupRoutes(router *gin.Engine) {
 		categories := api.Group("/categories")
 		{
 			categories.POST("", h.categoryHandler.Create)
-
+			categories.GET("/:id", h.categoryHandler.GetByID)
 		}
 	}
 }

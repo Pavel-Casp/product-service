@@ -1,3 +1,4 @@
+// Package handler содержит HTTP-обработчики
 package handler
 
 import (
@@ -9,14 +10,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// ProductHandler handles HTTP requests for products.
 type ProductHandler struct {
 	uc usecase.ProductUsecase
 }
 
+// NewProductHandler creates a new ProductHandler instance.
 func NewProductHandler(uc usecase.ProductUsecase) *ProductHandler {
 	return &ProductHandler{uc: uc}
 }
 
+// Create handles product creation requests.
 func (h *ProductHandler) Create(c *gin.Context) {
 	var product domain.Product
 	if err := c.ShouldBindJSON(&product); err != nil {
@@ -33,6 +37,7 @@ func (h *ProductHandler) Create(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"id": id})
 }
 
+// GetByID handles product retrieval requests by ID.
 func (h *ProductHandler) GetByID(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {

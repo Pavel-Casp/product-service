@@ -1,3 +1,4 @@
+// Package usecase содержит бизнес-логику приложения
 package usecase
 
 import (
@@ -5,6 +6,7 @@ import (
 	"github.com/Pavel-Casp/product-service/internal/repository"
 )
 
+// ProductUsecase defines the business logic operations for products.
 type ProductUsecase interface {
 	CreateProduct(product domain.Product) (int, error)
 	GetProduct(id int) (domain.Product, error)
@@ -14,6 +16,7 @@ type productUsecase struct {
 	productRepo repository.ProductRepository
 }
 
+// NewProductUsecase creates a new product usecase instance.
 func NewProductUsecase(repo repository.ProductRepository) ProductUsecase {
 	return &productUsecase{productRepo: repo}
 }

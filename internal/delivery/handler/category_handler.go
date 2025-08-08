@@ -1,3 +1,4 @@
+// Package handler содержит HTTP-обработчики
 package handler
 
 import (
@@ -9,14 +10,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// CategoryHandler handles HTTP requests for categories.
 type CategoryHandler struct {
 	uc usecase.CategoryUsecase
 }
 
+// NewCategoryHandler creates a new CategoryHandler instance.
 func NewCategoryHandler(uc usecase.CategoryUsecase) *CategoryHandler {
 	return &CategoryHandler{uc: uc}
 }
 
+// Create handles category creation requests.
 func (h *CategoryHandler) Create(c *gin.Context) {
 	var category domain.Category
 	if err := c.ShouldBindJSON(&category); err != nil {
@@ -33,6 +37,7 @@ func (h *CategoryHandler) Create(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"id": id})
 }
 
+// GetByID handles category retrieval requests by ID.
 func (h *CategoryHandler) GetByID(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {

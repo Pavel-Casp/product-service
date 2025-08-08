@@ -1,3 +1,4 @@
+// Package database предоставляет подключение к СУБД
 package database
 
 import (
@@ -5,9 +6,10 @@ import (
 
 	"github.com/Pavel-Casp/product-service/configs"
 	"github.com/jmoiron/sqlx"
-	_ "github.com/lib/pq"
+	_ "github.com/lib/pq" // PostgreSQL driver
 )
 
+// NewPostgresConnection creates a new PostgreSQL database connection.
 func NewPostgresConnection(cfg configs.DBConfig) (*sqlx.DB, error) {
 	connStr := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",

@@ -1,3 +1,4 @@
+// Package repository реализует слой доступа к данным
 package repository
 
 import (
@@ -5,6 +6,7 @@ import (
 	"github.com/jmoiron/sqlx"
 )
 
+// CategoryRepository defines the interface for category data operations.
 type CategoryRepository interface {
 	Create(category domain.Category) (int, error)
 	GetByID(id int) (domain.Category, error)
@@ -14,6 +16,7 @@ type categoryRepo struct {
 	db *sqlx.DB
 }
 
+// NewCategoryRepository creates a new category repository instance.
 func NewCategoryRepository(db *sqlx.DB) CategoryRepository {
 	return &categoryRepo{db: db}
 }
@@ -24,6 +27,7 @@ func (r *categoryRepo) Create(category domain.Category) (int, error) {
 		`INSERT INTO categories (name) VALUES ($1) RETURNING id`,
 		category.Name,
 	).Scan(&id)
+
 	return id, err
 }
 
